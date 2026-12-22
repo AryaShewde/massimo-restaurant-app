@@ -2,16 +2,16 @@ import { PrismaNeon } from '@prisma/adapter-neon'
 import { Pool } from '@neondatabase/serverless'
 import { PrismaClient } from '@prisma/client'
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
-}
-
-const createPrismaClient = () => {
+export const withPrisma = async <T>(
+  operation: (prisma: PrismaClient) => Promise<T>
+): Promise<T> => {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const adapter = new PrismaNeon(pool)
-  return new PrismaClient({ adapter })
+  const prisma = new PrismaClient({ adapter })
+
+  try {
+    return await operation(prisma)
+  } finally {
+    await prisma.$disconnect()
+  }
 }
-
-export const prisma = globalForPrisma.prisma ?? createPrismaClient()
-
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma

@@ -26,6 +26,8 @@ Use `npm run lint` and `npm run build` to check the project.
 This application requires a Cloudflare Worker because it uses server-rendered
 pages, API routes, authentication, and PostgreSQL. Do not deploy it as a static
 Cloudflare Pages export.
+Prisma clients and Neon pools are created per database operation to avoid
+reusing request-bound I/O across Cloudflare Worker invocations.
 
 1. In Workers Builds, connect the repository and use the repository root as the
    root directory.

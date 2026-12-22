@@ -1,7 +1,8 @@
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { NextAuthOptions, User, getServerSession } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { prisma } from "./connect";
+import type { PrismaClient } from "@prisma/client";
+import { withPrisma } from "./connect";
 
 declare module "next-auth" {
   interface Session {
@@ -16,7 +17,7 @@ declare module "next-auth/jwt" {
   }
 }
 
-export const authOptions: NextAuthOptions = {
+export const createAuthOptions = (prisma: PrismaClient): NextAuthOptions => ({
   adapter: PrismaAdapter(prisma),
   session: {
     strategy: "jwt",
@@ -37,15 +38,18 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
     async jwt({ token }) {
-      const userInDb = await prisma.user.findUnique({
-        where: {
-          email: token.email!,
-        },
-      });
-      token.isAdmin = userInDb?.isAdmin!;
+      if (token.email) {
+        const userInDb = await prisma.user.findUnique({
+          where: {
+            email: token.email,
+          },
+        });
+        token.isAdmin = userInDb?.isAdmin ?? false;
+      }
       return token;
     },
   },
-};
+});
 
-export const getAuthSession = () => getServerSession(authOptions);
+export const getAuthSession = () =>
+  withPrisma((prisma) => getServerSession(createAuthOptions(prisma)));

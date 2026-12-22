@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { prisma } from "@/utils/connect";
+import { withPrisma } from "@/utils/connect";
 
 const MenuPage = async () => {
-  const menu = await prisma.category.findMany();
+  const menu = await withPrisma((prisma) => prisma.category.findMany());
   return (
     <div className="page-shell">
       <header className="page-header">

@@ -4,7 +4,7 @@ import { ProductType } from "@/types/types";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import React from "react";
-import { prisma } from "@/utils/connect";
+import { withPrisma } from "@/utils/connect";
 
 const SingleProductPage = async ({
   params,
@@ -12,9 +12,11 @@ const SingleProductPage = async ({
   params: Promise<{ id: string }>;
 }) => {
   const { id } = await params;
-  const product = await prisma.product.findUnique({
-    where: { id },
-  });
+  const product = await withPrisma((prisma) =>
+    prisma.product.findUnique({
+      where: { id },
+    })
+  );
 
   if (!product) {
     notFound();

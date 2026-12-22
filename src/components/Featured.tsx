@@ -1,12 +1,14 @@
 import Image from "next/image";
 import React from "react";
-import { prisma } from "@/utils/connect";
+import { withPrisma } from "@/utils/connect";
 import Link from "next/link";
 
 const Featured = async () => {
-  const featuredProducts = await prisma.product.findMany({
-    where: { isFeatured: true },
-  });
+  const featuredProducts = await withPrisma((prisma) =>
+    prisma.product.findMany({
+      where: { isFeatured: true },
+    })
+  );
 
   return (
     <section className="featured-section">

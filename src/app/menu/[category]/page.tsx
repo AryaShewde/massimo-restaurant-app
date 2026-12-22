@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import { prisma } from "@/utils/connect";
+import { withPrisma } from "@/utils/connect";
 
 type Props = {
   params: Promise<{ category: string }>
@@ -9,11 +9,15 @@ type Props = {
 
 const CategoryPage = async ({ params }: Props) => {
   const { category: categorySlug } = await params;
-  const products = await prisma.product.findMany({
-    where: { catSlug: categorySlug },
-  });
-  const category = await prisma.category.findUnique({
-    where: { slug: categorySlug },
+  const { products, category } = await withPrisma(async (prisma) => {
+    const products = await prisma.product.findMany({
+      where: { catSlug: categorySlug },
+    });
+    const category = await prisma.category.findUnique({
+      where: { slug: categorySlug },
+    });
+
+    return { products, category };
   });
 
   if (!category) {

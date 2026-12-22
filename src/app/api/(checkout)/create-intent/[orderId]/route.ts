@@ -1,4 +1,4 @@
-import { prisma } from "@/utils/connect";
+import { withPrisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
 
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
@@ -9,11 +9,13 @@ export async function POST(
 ) {
   const { orderId } = await params;
 
-  const order = await prisma.order.findUnique({
-    where: {
-      id: orderId,
-    },
-  });
+  const order = await withPrisma((prisma) =>
+    prisma.order.findUnique({
+      where: {
+        id: orderId,
+      },
+    })
+  );
 
   if (order) {
     const paymentIntent = await stripe.paymentIntents.create({
@@ -24,12 +26,14 @@ export async function POST(
       },
     });
 
-    await prisma.order.update({
-      where: {
-        id: orderId,
-      },
-      data: { intent_id: paymentIntent.id },
-    });
+    await withPrisma((prisma) =>
+      prisma.order.update({
+        where: {
+          id: orderId,
+        },
+        data: { intent_id: paymentIntent.id },
+      })
+    );
 
     return new NextResponse(
       JSON.stringify({ clientSecret: paymentIntent.client_secret }),

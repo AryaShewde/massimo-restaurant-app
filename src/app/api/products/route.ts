@@ -1,4 +1,4 @@
-import { prisma } from "@/utils/connect";
+import { withPrisma } from "@/utils/connect";
 import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -53,11 +53,13 @@ export const GET = async (req: NextRequest) => {
   const cat = searchParams.get("cat");
 
   try {
-    const products = await prisma.product.findMany({
-      where: {
-        ...(cat ? { catSlug: cat } : { isFeatured: true }),
-      },
-    });
+    const products = await withPrisma((prisma) =>
+      prisma.product.findMany({
+        where: {
+          ...(cat ? { catSlug: cat } : { isFeatured: true }),
+        },
+      })
+    );
     return new NextResponse(JSON.stringify(products), { status: 200 });
   } catch (err) {
     console.log(err);
@@ -132,20 +134,6 @@ export const POST = async (req: NextRequest) => {
     }
 
     const normalizedCatSlug = catSlug.trim().toLowerCase();
-    const category = await prisma.category.findUnique({
-      where: { slug: normalizedCatSlug },
-      select: { slug: true },
-    });
-
-    if (!category) {
-      return NextResponse.json(
-        {
-          message: `Category "${normalizedCatSlug}" does not exist. Select a listed category.`,
-        },
-        { status: 400 }
-      );
-    }
-
     const productOptions: Prisma.InputJsonObject[] = submittedOptions.map(
       (option) => ({
       title: option.title.trim(),
@@ -153,16 +141,36 @@ export const POST = async (req: NextRequest) => {
       })
     );
 
-    const product = await prisma.product.create({
-      data: {
-        title: title.trim(),
-        desc: desc.trim(),
-        price: parsedPrice,
-        img: img.trim(),
-        catSlug: normalizedCatSlug,
-        options: productOptions,
-      },
+    const product = await withPrisma(async (prisma) => {
+      const category = await prisma.category.findUnique({
+        where: { slug: normalizedCatSlug },
+        select: { slug: true },
+      });
+
+      if (!category) {
+        return null;
+      }
+
+      return prisma.product.create({
+        data: {
+          title: title.trim(),
+          desc: desc.trim(),
+          price: parsedPrice,
+          img: img.trim(),
+          catSlug: normalizedCatSlug,
+          options: productOptions,
+        },
+      });
     });
+
+    if (!product) {
+      return NextResponse.json(
+        {
+          message: `Category "${normalizedCatSlug}" does not exist. Select a listed category.`,
+        },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(product, { status: 201 });
   } catch (err) {
     console.log(err);
