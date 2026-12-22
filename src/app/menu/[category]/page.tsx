@@ -4,15 +4,16 @@ import React from "react";
 import { prisma } from "@/utils/connect";
 
 type Props = {
-  params:{category:string}
+  params: Promise<{ category: string }>
 }
 
-const CategoryPage = async ({params}:Props) => {
+const CategoryPage = async ({ params }: Props) => {
+  const { category: categorySlug } = await params;
   const products = await prisma.product.findMany({
-    where: { catSlug: params.category },
+    where: { catSlug: categorySlug },
   });
   const category = await prisma.category.findUnique({
-    where: { slug: params.category },
+    where: { slug: categorySlug },
   });
 
   if (!category) {

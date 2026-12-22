@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 
 export const PUT = async (
   _request: Request,
-  { params }: { params: { intentId: string } }
+  { params }: { params: Promise<{ intentId: string }> }
 ) => {
-  const { intentId } = params;
+  const { intentId } = await params;
 
   try {
     await prisma.order.update({

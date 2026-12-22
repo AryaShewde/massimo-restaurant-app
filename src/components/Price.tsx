@@ -6,25 +6,16 @@ import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
 const Price = ({ product }: { product: ProductType }) => {
-  const [total, setTotal] = useState(product.price);
   const [quantity, setQuantity] = useState(1);
   const [selected, setSelected] = useState(0);
 
   const { addToCart } = useCartStore();
+  const selectedOption = product.options?.[selected];
+  const total = quantity * (product.price + (selectedOption?.additionalPrice ?? 0));
 
   useEffect(()=>{
     useCartStore.persist.rehydrate()
   },[])
-
-  useEffect(() => {
-    if (product.options?.length) {
-      setTotal(
-        quantity * (product.price + product.options[selected].additionalPrice)
-      );
-    } else {
-      setTotal(quantity * product.price);
-    }
-  }, [quantity, selected, product]);
 
   const handleCart = ()=>{
     addToCart({
@@ -32,9 +23,7 @@ const Price = ({ product }: { product: ProductType }) => {
       title: product.title,
       img: product.img,
       price: total,
-      ...(product.options?.length && {
-        optionTitle: product.options[selected].title,
-      }),
+      ...(selectedOption && { optionTitle: selectedOption.title }),
       quantity: quantity,
     })
     toast.success("The product added to the cart!")

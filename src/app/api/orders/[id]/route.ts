@@ -5,9 +5,9 @@ import { NextRequest, NextResponse } from "next/server";
 // CHANGE THE STATUS OF AN ORDER
 export const PUT = async (
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) => {
-  const { id } = params;
+  const { id } = await params;
 
   try {
     const body = await req.json();

@@ -104,7 +104,7 @@ const OrdersPage = () => {
                       aria-label={`Update status for order ${item.id}`}
                       defaultValue={item.status}
                     />
-                    <button className="button-secondary" disabled={mutation.isLoading}>
+                    <button className="button-secondary" disabled={mutation.isPending}>
                       Update
                     </button>
                   </form>

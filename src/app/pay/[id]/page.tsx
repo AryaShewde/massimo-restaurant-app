@@ -4,23 +4,22 @@ import CheckoutForm from "@/components/CheckoutForm";
 import { Elements } from "@stripe/react-stripe-js";
 import { StripeElementsOptions, loadStripe } from "@stripe/stripe-js";
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = loadStripe(publishableKey || "");
 
-const PayPage = ({ params }: { params: { id: string } }) => {
+const PayPage = () => {
   const [clientSecret, setClientSecret] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const { id } = params;
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(Boolean(publishableKey));
+  const { id } = useParams<{ id: string }>();
+  const error = publishableKey
+    ? requestError
+    : "Online payments are not configured yet. Please contact the restaurant.";
 
   useEffect(() => {
-    if (!publishableKey) {
-      setError("Online payments are not configured yet. Please contact the restaurant.");
-      setLoading(false);
-      return;
-    }
+    if (!publishableKey) return;
 
     let active = true;
     const makeRequest = async () => {
@@ -36,7 +35,7 @@ const PayPage = ({ params }: { params: { id: string } }) => {
         if (active) setClientSecret(data.clientSecret);
       } catch (err) {
         if (active) {
-          setError(err instanceof Error ? err.message : "We couldn't prepare your payment.");
+          setRequestError(err instanceof Error ? err.message : "We couldn't prepare your payment.");
         }
       } finally {
         if (active) setLoading(false);

@@ -5,9 +5,9 @@ import { NextRequest, NextResponse } from "next/server";
 // GET SINGLE PRODUCT
 export const GET = async (
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) => {
-  const { id } = params;
+  const { id } = await params;
 
   try {
     const product = await prisma.product.findUnique({
@@ -29,9 +29,9 @@ export const GET = async (
 // DELETE SINGLE PRODUCT
 export const DELETE = async (
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) => {
-  const { id } = params;
+  const { id } = await params;
   const session = await getAuthSession();
 
   if (session?.user.isAdmin) {

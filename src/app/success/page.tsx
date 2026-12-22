@@ -1,19 +1,24 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import ConfettiExplosion from "react-confetti-explosion";
 
-const SuccessPage = () => {
+const SuccessContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const payment_intent = searchParams.get("payment_intent");
-  const [message, setMessage] = useState("Confirming your payment…");
+  const [confirmation, setConfirmation] = useState<{
+    intentId: string;
+    message: string;
+  } | null>(null);
+  const message = !payment_intent
+    ? "We couldn’t find a payment confirmation for this visit."
+    : confirmation?.intentId === payment_intent
+      ? confirmation.message
+      : "Confirming your payment…";
 
   useEffect(() => {
-    if (!payment_intent) {
-      setMessage("We couldn’t find a payment confirmation for this visit.");
-      return;
-    }
+    if (!payment_intent) return;
 
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -26,12 +31,18 @@ const SuccessPage = () => {
           throw new Error("We couldn’t confirm your payment yet.");
         }
         if (active) {
-          setMessage("Payment confirmed. Your order is on its way to our kitchen.");
+          setConfirmation({
+            intentId: payment_intent,
+            message: "Payment confirmed. Your order is on its way to our kitchen.",
+          });
           timer = setTimeout(() => router.push("/orders"), 5000);
         }
       } catch (err) {
         if (active) {
-          setMessage(err instanceof Error ? err.message : "We couldn’t confirm your payment.");
+          setConfirmation({
+            intentId: payment_intent,
+            message: err instanceof Error ? err.message : "We couldn’t confirm your payment.",
+          });
         }
       }
     };
@@ -56,5 +67,17 @@ const SuccessPage = () => {
     </section>
   );
 };
+
+const SuccessPage = () => (
+  <Suspense
+    fallback={
+      <section className="success-card">
+        <p className="section-copy" role="status">Confirming your payment…</p>
+      </section>
+    }
+  >
+    <SuccessContent />
+  </Suspense>
+);
 
 export default SuccessPage;
