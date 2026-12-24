@@ -1,18 +1,11 @@
-import { AddressElement } from "@stripe/react-stripe-js";
+import { ShippingAddressElement } from "@stripe/react-stripe-js/checkout";
 import React from "react";
 
 const AddressForm = () => {
   return (
     <div className="form-field">
       <h3 className="form-label">Delivery address</h3>
-      <AddressElement
-        options={{ mode: "shipping" }}
-        onChange={(event) => {
-          if (event.complete) {
-            const address = event.value.address;
-          }
-        }}
-      />
+      <ShippingAddressElement />
     </div>
   );
 };

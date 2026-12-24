@@ -18,6 +18,8 @@
    ```
 
 Open the local URL printed by Next.js. The app uses PostgreSQL, Google OAuth, and Stripe for their respective features; provide valid credentials for each integration you use. Product images are stored as URLs in the database. The database must also contain category and product records before the menu can display items.
+Payments use Stripe Checkout Sessions with the Payment Element, and Stripe’s
+developer assistant is disabled in the browser integration.
 
 Use `npm run lint` and `npm run build` to check the project.
 

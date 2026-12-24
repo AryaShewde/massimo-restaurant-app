@@ -6,25 +6,25 @@ import ConfettiExplosion from "react-confetti-explosion";
 const SuccessContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const payment_intent = searchParams.get("payment_intent");
+  const sessionId = searchParams.get("session_id");
   const [confirmation, setConfirmation] = useState<{
-    intentId: string;
+    sessionId: string;
     message: string;
   } | null>(null);
-  const message = !payment_intent
+  const message = !sessionId
     ? "We couldn’t find a payment confirmation for this visit."
-    : confirmation?.intentId === payment_intent
+    : confirmation?.sessionId === sessionId
       ? confirmation.message
       : "Confirming your payment…";
 
   useEffect(() => {
-    if (!payment_intent) return;
+    if (!sessionId) return;
 
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const makeRequest = async () => {
       try {
-        const res = await fetch(`/api/confirm/${payment_intent}`, {
+        const res = await fetch(`/api/confirm/${sessionId}`, {
           method: "PUT",
         });
         if (!res.ok) {
@@ -32,7 +32,7 @@ const SuccessContent = () => {
         }
         if (active) {
           setConfirmation({
-            intentId: payment_intent,
+            sessionId,
             message: "Payment confirmed. Your order is on its way to our kitchen.",
           });
           timer = setTimeout(() => router.push("/orders"), 5000);
@@ -40,7 +40,7 @@ const SuccessContent = () => {
       } catch (err) {
         if (active) {
           setConfirmation({
-            intentId: payment_intent,
+            sessionId,
             message: err instanceof Error ? err.message : "We couldn’t confirm your payment.",
           });
         }
@@ -52,16 +52,16 @@ const SuccessContent = () => {
       active = false;
       if (timer) clearTimeout(timer);
     };
-  }, [payment_intent, router]);
+  }, [sessionId, router]);
 
   return (
     <section className="success-card">
       <div className="success-mark" aria-hidden="true">✓</div>
-      {payment_intent && <ConfettiExplosion />}
+      {sessionId && <ConfettiExplosion />}
       <span className="eyebrow">Thank you for choosing Massimo</span>
       <h1 className="section-heading">A lovely choice.</h1>
       <p className="section-copy" role="status">{message}</p>
-      {payment_intent && (
+      {sessionId && (
         <p className="cart-item-meta">We’ll take you to your orders in a few seconds.</p>
       )}
     </section>

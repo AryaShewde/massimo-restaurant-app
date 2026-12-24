@@ -1,13 +1,17 @@
 "use client";
 
 import CheckoutForm from "@/components/CheckoutForm";
-import { Elements } from "@stripe/react-stripe-js";
-import { StripeElementsOptions, loadStripe } from "@stripe/stripe-js";
-import { useEffect, useState } from "react";
+import { CheckoutElementsProvider } from "@stripe/react-stripe-js/checkout";
+import { loadStripe } from "@stripe/stripe-js";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
-const stripePromise = loadStripe(publishableKey || "");
+const stripePromise = publishableKey
+  ? loadStripe(publishableKey, {
+      developerTools: { assistant: { enabled: false } },
+    })
+  : null;
 
 const PayPage = () => {
   const [clientSecret, setClientSecret] = useState("");
@@ -18,13 +22,25 @@ const PayPage = () => {
     ? requestError
     : "Online payments are not configured yet. Please contact the restaurant.";
 
+  const options = useMemo(
+    () => ({
+      clientSecret,
+      elementsOptions: {
+        appearance: { theme: "stripe" as const },
+      },
+    }),
+    [clientSecret]
+  );
+
   useEffect(() => {
     if (!publishableKey) return;
 
     let active = true;
     const makeRequest = async () => {
       try {
-        const res = await fetch(`/api/create-intent/${id}`, { method: "POST" });
+        const res = await fetch(`/api/create-checkout-session/${id}`, {
+          method: "POST",
+        });
         const responseText = await res.text();
         let data: { message?: string; clientSecret?: string } = {};
         try {
@@ -58,26 +74,19 @@ const PayPage = () => {
     };
   }, [id]);
 
-  const options:StripeElementsOptions={
-    clientSecret,
-    appearance:{
-      theme:"stripe"
-    }
-  }
-
   return (
     <div className="checkout-wrap">
       {loading && <p className="empty-state">Preparing secure checkout…</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
-      {clientSecret && (
+      {clientSecret && stripePromise && (
         <section className="checkout-card">
           <div>
             <span className="eyebrow">Secure checkout</span>
             <h1 className="section-heading">Complete your order</h1>
           </div>
-          <Elements options={options} stripe={stripePromise}>
-          <CheckoutForm />
-          </Elements>
+          <CheckoutElementsProvider options={options} stripe={stripePromise}>
+            <CheckoutForm />
+          </CheckoutElementsProvider>
         </section>
       )}
     </div>

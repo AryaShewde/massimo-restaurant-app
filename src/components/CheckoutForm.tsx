@@ -1,87 +1,65 @@
 "use client";
 
 import {
-  LinkAuthenticationElement,
+  ContactDetailsElement,
   PaymentElement,
-  useElements,
-  useStripe,
-} from "@stripe/react-stripe-js";
-import { useEffect, useState } from "react";
+  useCheckoutElements,
+} from "@stripe/react-stripe-js/checkout";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import AddressForm from "./AddressForm";
 
 const CheckoutForm = () => {
-  const stripe = useStripe();
-  const elements = useElements();
-
-  const [email, setEmail] = useState("");
+  const checkoutState = useCheckoutElements();
+  const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    if (!stripe) {
-      return;
-    }
+  if (checkoutState.type === "loading") {
+    return <p className="empty-state">Loading secure payment form…</p>;
+  }
 
-    const clientSecret = new URLSearchParams(window.location.search).get(
-      "payment_intent_client_secret"
+  if (checkoutState.type === "error") {
+    return (
+      <p className="form-error" role="alert">
+        {checkoutState.error.message}
+      </p>
     );
+  }
 
-    if (!clientSecret) {
-      return;
-    }
+  const { checkout } = checkoutState;
 
-    stripe.retrievePaymentIntent(clientSecret).then(({ paymentIntent }) => {
-      switch (paymentIntent?.status) {
-        case "succeeded":
-          setMessage("Payment succeeded!");
-          break;
-        case "processing":
-          setMessage("Your payment is processing.");
-          break;
-        case "requires_payment_method":
-          setMessage("Your payment was not successful, please try again.");
-          break;
-        default:
-          setMessage("Something went wrong.");
-          break;
-      }
-    });
-  }, [stripe]);
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    if (!stripe || !elements) {
-      // Stripe.js hasn't yet loaded.
-      // Make sure to disable form submission until Stripe.js has loaded.
-      return;
-    }
-
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setIsLoading(true);
 
-    const { error } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        // Make sure to change this to your payment completion page
-        return_url: `${window.location.origin}/success`,
-      },
-    });
+    const returnUrl = `${window.location.origin}/success?session_id=${encodeURIComponent(checkout.id)}`;
+    try {
+      const result = await checkout.confirm({
+        returnUrl,
+        redirect: "if_required",
+      });
 
-    // This point will only be reached if there is an immediate error when
-    // confirming the payment. Otherwise, your customer will be redirected to
-    // your `return_url`. For some payment methods like iDEAL, your customer will
-    // be redirected to an intermediate site first to authorize the payment, then
-    // redirected to the `return_url`.
-    if (error) {
-      setMessage(error.message || "Something went wrong. Please try again.");
+      if (result.type === "error") {
+        setMessage(result.error.message || "Something went wrong. Please try again.");
+        return;
+      }
+
+      router.push(`/success?session_id=${encodeURIComponent(checkout.id)}`);
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsLoading(false);
   };
 
   return (
     <form id="payment-form" onSubmit={handleSubmit} className="flex flex-col gap-6">
-      <LinkAuthenticationElement id="link-authentication-element" />
+      <ContactDetailsElement />
       <PaymentElement
         id="payment-element"
         options={{
@@ -89,7 +67,11 @@ const CheckoutForm = () => {
         }}
       />
       <AddressForm />
-      <button disabled={isLoading || !stripe || !elements} id="submit" className="button-primary">
+      <button
+        disabled={isLoading || !checkout.canConfirm}
+        id="submit"
+        className="button-primary"
+      >
         <span id="button-text">
           {isLoading ? "Processing…" : "Pay securely"}
         </span>
