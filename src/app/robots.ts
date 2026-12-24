@@ -1,0 +1,25 @@
+import type { MetadataRoute } from "next";
+import { absoluteUrl, siteUrl } from "@/utils/site-url";
+
+export const dynamic = "force-dynamic";
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/api/",
+        "/auth/",
+        "/add",
+        "/cart",
+        "/login",
+        "/orders",
+        "/pay/",
+        "/success",
+      ],
+    },
+    sitemap: absoluteUrl("/sitemap.xml"),
+    host: siteUrl.host,
+  };
+}

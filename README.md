@@ -24,6 +24,21 @@ customers can only create and confirm their own orders.
 Payments use Stripe Checkout Sessions with the Payment Element, and Stripe’s
 developer assistant is disabled in the browser integration.
 
+## Search engine setup
+
+The site publishes `/robots.txt` and a database-backed `/sitemap.xml`. Public
+menu and product pages have canonical URLs and social preview metadata; account,
+checkout, and administration pages are marked `noindex`. Restaurant structured
+data uses the available brand, cuisine, menu, and site URL details.
+
+Set `NEXTAUTH_URL` to the canonical deployed origin in both Workers Builds
+build variables and Worker runtime variables. The current fallback URL is the
+project’s `workers.dev` origin. The project does not contain a restaurant street
+address, phone number, email, or opening hours, so those local business details
+are intentionally omitted from structured data; add verified values before
+expecting local business rich results. After deploying, submit the sitemap in
+Google Search Console and verify ownership of the deployed domain.
+
 Use `npm run lint` and `npm run build` to check the project.
 
 ## Deploy to Cloudflare Workers

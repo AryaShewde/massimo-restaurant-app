@@ -1,10 +1,35 @@
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import React from "react";
 import { withPrisma } from "@/utils/connect";
+import type { Metadata } from "next";
+import { createPageMetadata } from "@/utils/seo";
 
 type Props = {
-  params: Promise<{ category: string }>
+  params: Promise<{ category: string }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { category: categorySlug } = await params;
+  const category = await withPrisma((prisma) =>
+    prisma.category.findUnique({ where: { slug: categorySlug } })
+  );
+
+  if (!category) {
+    return {
+      title: "Menu category not found",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return createPageMetadata({
+    title: `${category.title} Menu`,
+    description: `${category.desc} Browse the ${category.title} menu at Massimo and order online.`,
+    path: `/menu/${category.slug}`,
+    image: category.img,
+    imageAlt: `${category.title} dishes at Massimo`,
+  });
 }
 
 const CategoryPage = async ({ params }: Props) => {
@@ -21,11 +46,7 @@ const CategoryPage = async ({ params }: Props) => {
   });
 
   if (!category) {
-    return (
-      <div className="page-shell">
-        <p className="empty-state">We couldn&apos;t find that menu category.</p>
-      </div>
-    );
+    notFound();
   }
 
   return (

@@ -2,6 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { withPrisma } from "@/utils/connect";
+import { createPageMetadata } from "@/utils/seo";
+
+export const metadata = createPageMetadata({
+  title: "Italian Restaurant Menu",
+  description:
+    "Browse Massimo’s menu of Italian favourites, fresh pasta, pizza, and more. Choose a dish and order online.",
+  path: "/menu",
+});
 
 const MenuPage = async () => {
   const menu = await withPrisma((prisma) => prisma.category.findMany());
@@ -25,7 +33,7 @@ const MenuPage = async () => {
             >
               <Image
                 src={category.img}
-                alt=""
+                alt={`${category.title} menu`}
                 fill
                 priority={index === 0}
                 sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"

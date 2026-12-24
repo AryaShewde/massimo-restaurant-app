@@ -1,4 +1,10 @@
 import Link from "next/link";
+import { createNoIndexMetadata } from "@/utils/seo";
+
+export const metadata = createNoIndexMetadata(
+  "Page Not Found",
+  "The page you requested could not be found."
+);
 
 export default function NotFound() {
   return (

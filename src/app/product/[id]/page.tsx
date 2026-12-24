@@ -5,12 +5,40 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import React from "react";
 import { withPrisma } from "@/utils/connect";
+import type { Metadata } from "next";
+import { createPageMetadata } from "@/utils/seo";
+
+type ProductPageProps = {
+  params: Promise<{ id: string }>;
+};
+
+export async function generateMetadata({
+  params,
+}: ProductPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const product = await withPrisma((prisma) =>
+    prisma.product.findUnique({ where: { id } })
+  );
+
+  if (!product) {
+    return {
+      title: "Dish not found",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return createPageMetadata({
+    title: product.title,
+    description: `${product.desc} Order ${product.title} online from Massimo.`,
+    path: `/product/${product.id}`,
+    image: product.img ?? undefined,
+    imageAlt: `${product.title} from Massimo`,
+  });
+}
 
 const SingleProductPage = async ({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) => {
+}: ProductPageProps) => {
   const { id } = await params;
   const product = await withPrisma((prisma) =>
     prisma.product.findUnique({

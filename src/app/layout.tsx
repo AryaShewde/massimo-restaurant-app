@@ -7,13 +7,48 @@ import Footer from "@/components/Footer";
 import AuthProvider from "@/components/AuthProvider";
 import QueryProvider from "@/components/QueryProvider";
 import { ToastContainer } from "react-toastify";
+import { siteUrl } from "@/utils/site-url";
 import 'react-toastify/dist/ReactToastify.css';
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Massimo | Italian Dining",
+  metadataBase: siteUrl,
+  title: {
+    default: "Massimo | Italian Restaurant and Takeaway",
+    template: "%s | Massimo",
+  },
   description: "Seasonal Italian cooking, carefully prepared and delivered.",
+  applicationName: "Massimo",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Massimo",
+    title: "Massimo | Italian Restaurant and Takeaway",
+    description: "Seasonal Italian cooking, carefully prepared and delivered.",
+    url: siteUrl,
+    images: [
+      {
+        url: "/slide1.png",
+        alt: "Italian dining at Massimo",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Massimo | Italian Restaurant and Takeaway",
+    description: "Seasonal Italian cooking, carefully prepared and delivered.",
+    images: ["/slide1.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({

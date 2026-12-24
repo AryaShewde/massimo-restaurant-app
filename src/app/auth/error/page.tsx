@@ -1,4 +1,10 @@
 import Link from "next/link";
+import { createNoIndexMetadata } from "@/utils/seo";
+
+export const metadata = createNoIndexMetadata(
+  "Sign-in Error",
+  "Get help if you are having trouble signing in to Massimo."
+);
 
 const getErrorMessage = (error: string | string[] | undefined) => {
   const code = Array.isArray(error) ? error[0] : error;
