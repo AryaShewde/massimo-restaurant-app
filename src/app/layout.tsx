@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   },
   description: "Seasonal Italian cooking, carefully prepared and delivered.",
   applicationName: "Massimo",
+  verification: {
+    google: "1lO_L04aPVwvuEch8j66Il0KUDJINu_pSLu1loCExac",
+  },
   alternates: {
     canonical: "/",
   },
