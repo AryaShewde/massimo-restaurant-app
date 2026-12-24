@@ -40,9 +40,19 @@ const OrdersPage = () => {
         },
         body: JSON.stringify(status),
       }).then(async (res) => {
+        const responseText = await res.text();
+        let result: { message?: string } = {};
+        try {
+          result = JSON.parse(responseText) as typeof result;
+        } catch {
+          if (res.ok) {
+            throw new Error("The order service returned an invalid response.");
+          }
+        }
         if (!res.ok) {
-          const result = await res.json();
-          throw new Error(result.message || "We couldn't update this order.");
+          throw new Error(
+            result.message || `We couldn't update this order (HTTP ${res.status}).`
+          );
         }
       });
     },

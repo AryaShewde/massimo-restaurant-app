@@ -36,9 +36,22 @@ const CartPage = () => {
           userEmail: session.user.email,
         }),
       });
-      const data = await res.json();
+      const responseText = await res.text();
+      let data: { message?: string; id?: string } = {};
+      try {
+        data = JSON.parse(responseText) as typeof data;
+      } catch {
+        if (res.ok) {
+          throw new Error("The checkout service returned an invalid response.");
+        }
+      }
       if (!res.ok) {
-        throw new Error(data.message || "We couldn't start checkout.");
+        throw new Error(
+          data.message || `We couldn't start checkout (HTTP ${res.status}).`
+        );
+      }
+      if (!data.id) {
+        throw new Error("The order service did not return an order ID.");
       }
       router.push(`/pay/${data.id}`);
     } catch (err) {

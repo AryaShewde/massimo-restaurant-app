@@ -1,32 +1,51 @@
 import { withPrisma } from "@/utils/connect";
-import { NextRequest, NextResponse } from "next/server";
-
-const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+import Stripe from "stripe";
+import { NextResponse } from "next/server";
 
 export async function POST(
-  request: NextRequest,
+  _request: Request,
   { params }: { params: Promise<{ orderId: string }> }
 ) {
-  const { orderId } = await params;
+  try {
+    const { orderId } = await params;
+    const order = await withPrisma((prisma) =>
+      prisma.order.findUnique({
+        where: {
+          id: orderId,
+        },
+      })
+    );
 
-  const order = await withPrisma((prisma) =>
-    prisma.order.findUnique({
-      where: {
-        id: orderId,
-      },
-    })
-  );
+    if (!order) {
+      return NextResponse.json({ message: "Order not found." }, { status: 404 });
+    }
 
-  if (order) {
+    const secretKey = process.env.STRIPE_SECRET_KEY;
+    if (!secretKey) {
+      throw new Error("STRIPE_SECRET_KEY is not configured.");
+    }
+
+    const amount = Math.round(order.price.toNumber() * 100);
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      return NextResponse.json(
+        { message: "This order has an invalid payment amount." },
+        { status: 400 }
+      );
+    }
+
+    const stripe = new Stripe(secretKey, {
+      apiVersion: "2022-11-15",
+      httpClient: Stripe.createFetchHttpClient(),
+    });
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(order.price.toNumber() * 100),
+      amount,
       currency: "usd",
       automatic_payment_methods: {
         enabled: true,
       },
     });
 
-    await withPrisma((prisma) =>
+    await withPrisma(async (prisma) =>
       prisma.order.update({
         where: {
           id: orderId,
@@ -35,13 +54,19 @@ export async function POST(
       })
     );
 
-    return new NextResponse(
-      JSON.stringify({ clientSecret: paymentIntent.client_secret }),
+    if (!paymentIntent.client_secret) {
+      throw new Error("Stripe did not return a payment client secret.");
+    }
+
+    return NextResponse.json(
+      { clientSecret: paymentIntent.client_secret },
       { status: 200 }
     );
+  } catch (error) {
+    console.error("Failed to create Stripe payment intent:", error);
+    return NextResponse.json(
+      { message: "We couldn't prepare your payment. Please try again." },
+      { status: 500 }
+    );
   }
-  return new NextResponse(
-    JSON.stringify({ message:"Order not found!" }),
-    { status: 404 }
-  );
 }

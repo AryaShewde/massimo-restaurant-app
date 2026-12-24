@@ -25,9 +25,19 @@ const PayPage = () => {
     const makeRequest = async () => {
       try {
         const res = await fetch(`/api/create-intent/${id}`, { method: "POST" });
-        const data = await res.json();
+        const responseText = await res.text();
+        let data: { message?: string; clientSecret?: string } = {};
+        try {
+          data = JSON.parse(responseText) as typeof data;
+        } catch {
+          if (res.ok) {
+            throw new Error("The payment service returned an invalid response.");
+          }
+        }
         if (!res.ok) {
-          throw new Error(data.message || "We couldn't prepare your payment.");
+          throw new Error(
+            data.message || `We couldn't prepare your payment (HTTP ${res.status}).`
+          );
         }
         if (!data.clientSecret) {
           throw new Error("The payment service did not return a checkout session.");

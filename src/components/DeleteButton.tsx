@@ -18,16 +18,22 @@ const DeleteButton = ({ id }: { id: string }) => {
   }
 
   const handleDelete = async () => {
-    const res = await fetch(`/api/products/${id}`, {
-      method: "DELETE",
-    });
+    try {
+      const res = await fetch(`/api/products/${id}`, {
+        method: "DELETE",
+      });
 
-    if (res.status === 200) {
-      router.push("/menu");
-      toast("The product has been deleted!");
-    } else {
-      const data = await res.json();
-      toast.error(data.message);
+      if (res.ok) {
+        toast.success("The product has been deleted!");
+        router.push("/menu");
+      } else {
+        const data = await res
+          .json()
+          .catch((): { message?: string } => ({}));
+        toast.error(data.message || `Product deletion failed (HTTP ${res.status}).`);
+      }
+    } catch {
+      toast.error("We couldn't delete the product. Please try again.");
     }
   };
 
