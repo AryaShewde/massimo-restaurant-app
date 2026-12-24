@@ -4,10 +4,12 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
+import { useState } from "react";
 
 const DeleteButton = ({ id }: { id: string }) => {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const [isDeleting, setIsDeleting] = useState(false);
 
   if (status === "loading") {
     return <p>Loading...</p>;
@@ -18,6 +20,8 @@ const DeleteButton = ({ id }: { id: string }) => {
   }
 
   const handleDelete = async () => {
+    if (isDeleting) return;
+    setIsDeleting(true);
     try {
       const res = await fetch(`/api/products/${id}`, {
         method: "DELETE",
@@ -32,17 +36,23 @@ const DeleteButton = ({ id }: { id: string }) => {
           .catch((): { message?: string } => ({}));
         toast.error(data.message || `Product deletion failed (HTTP ${res.status}).`);
       }
-    } catch {
-      toast.error("We couldn't delete the product. Please try again.");
+    } catch (error) {
+      console.error("Product deletion request failed:", error);
+      toast.error("We couldn't delete the product. Check your connection and try again.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   return (
     <button
       className="delete-button"
+      type="button"
+      aria-label={isDeleting ? "Deleting product" : "Delete product"}
+      disabled={isDeleting}
       onClick={handleDelete}
     >
-      <Image src="/delete.png" alt="" width={20} height={20} />
+      {isDeleting ? "Deleting…" : <Image src="/delete.png" alt="" width={20} height={20} />}
     </button>
   );
 };

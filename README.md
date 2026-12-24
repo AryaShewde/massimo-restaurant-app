@@ -18,6 +18,9 @@
    ```
 
 Open the local URL printed by Next.js. The app uses PostgreSQL, Google OAuth, and Stripe for their respective features; provide valid credentials for each integration you use. Product images are stored as URLs in the database. The database must also contain category and product records before the menu can display items.
+Order totals are calculated from catalog data on the server. Product creation,
+product deletion, and order-status changes require an administrator session;
+customers can only create and confirm their own orders.
 Payments use Stripe Checkout Sessions with the Payment Element, and Stripe’s
 developer assistant is disabled in the browser integration.
 

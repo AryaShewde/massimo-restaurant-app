@@ -42,11 +42,14 @@ export const useCartStore = create(
       addToCart(item) {
         set((state) => {
           const productInState = state.products.find(
-            (product) => product.id === item.id
+            (product) =>
+              product.id === item.id &&
+              product.optionTitle === item.optionTitle
           );
           const products = productInState
             ? state.products.map((product) =>
-                product.id === productInState.id
+                product.id === productInState.id &&
+                product.optionTitle === productInState.optionTitle
                   ? {
                       ...item,
                       quantity: item.quantity + product.quantity,
@@ -62,7 +65,9 @@ export const useCartStore = create(
       removeFromCart(item) {
         set((state) => {
           const products = state.products.filter(
-            (product) => product.id !== item.id
+            (product) =>
+              product.id !== item.id ||
+              product.optionTitle !== item.optionTitle
           );
           return { products, ...getCartTotals(products) };
         });

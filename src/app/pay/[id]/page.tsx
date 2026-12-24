@@ -4,7 +4,7 @@ import CheckoutForm from "@/components/CheckoutForm";
 import { CheckoutElementsProvider } from "@stripe/react-stripe-js/checkout";
 import { loadStripe } from "@stripe/stripe-js";
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = publishableKey
@@ -17,7 +17,9 @@ const PayPage = () => {
   const [clientSecret, setClientSecret] = useState("");
   const [requestError, setRequestError] = useState<string | null>(null);
   const [loading, setLoading] = useState(Boolean(publishableKey));
+  const [attempt, setAttempt] = useState(0);
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const error = publishableKey
     ? requestError
     : "Online payments are not configured yet. Please contact the restaurant.";
@@ -72,12 +74,37 @@ const PayPage = () => {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [attempt, id]);
 
   return (
     <div className="checkout-wrap">
       {loading && <p className="empty-state">Preparing secure checkout…</p>}
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <div className="payment-error" role="alert">
+          <p className="form-error">{error}</p>
+          {publishableKey && (
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={() => {
+                setRequestError(null);
+                setLoading(true);
+                setAttempt((value) => value + 1);
+              }}
+              disabled={loading}
+            >
+              {loading ? "Trying again…" : "Try again"}
+            </button>
+          )}
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={() => router.push("/cart")}
+          >
+            Return to cart
+          </button>
+        </div>
+      )}
       {clientSecret && stripePromise && (
         <section className="checkout-card">
           <div>

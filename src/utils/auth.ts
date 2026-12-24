@@ -7,18 +7,21 @@ import { withPrisma } from "./connect";
 declare module "next-auth" {
   interface Session {
     user: User & {
-      isAdmin: Boolean;
+      isAdmin: boolean;
     };
   }
 }
 declare module "next-auth/jwt" {
   interface JWT {
-    isAdmin: Boolean;
+    isAdmin: boolean;
   }
 }
 
 export const createAuthOptions = (prisma: PrismaClient): NextAuthOptions => ({
   adapter: PrismaAdapter(prisma),
+  pages: {
+    error: "/auth/error",
+  },
   session: {
     strategy: "jwt",
   },

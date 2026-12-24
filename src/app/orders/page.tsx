@@ -16,16 +16,32 @@ const OrdersPage = () => {
     if (status === "unauthenticated") router.replace("/login");
   }, [router, status]);
 
-  const { isLoading, error, data } = useQuery({
+  const { isLoading, isFetching, error, data, refetch } = useQuery({
     queryKey: ["orders"],
     enabled: status === "authenticated",
     queryFn: async () => {
       const res = await fetch("/api/orders");
-      const result = await res.json();
-      if (!res.ok) {
-        throw new Error(result.message || "We couldn't load your orders.");
+      let result: { message?: string } | OrderType[];
+      try {
+        result = await res.json();
+      } catch {
+        throw new Error(
+          res.ok
+            ? "The order service returned an invalid response."
+            : `We couldn't load your orders (HTTP ${res.status}).`
+        );
       }
-      return result as OrderType[];
+      if (!res.ok) {
+        throw new Error(
+          !Array.isArray(result) && result.message
+            ? result.message
+            : "We couldn't load your orders."
+        );
+      }
+      if (!Array.isArray(result)) {
+        throw new Error("The order service returned an invalid response.");
+      }
+      return result;
     },
   });
 
@@ -88,9 +104,19 @@ const OrdersPage = () => {
         <h1 className="section-heading">Your orders</h1>
       </header>
       {error ? (
-        <p className="form-error" role="alert">
-          {error instanceof Error ? error.message : "We couldn't load your orders."}
-        </p>
+        <div role="alert">
+          <p className="form-error">
+            {error instanceof Error ? error.message : "We couldn't load your orders."}
+          </p>
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={() => void refetch()}
+            disabled={isFetching}
+          >
+            {isFetching ? "Loading…" : "Try again"}
+          </button>
+        </div>
       ) : data?.length ? (
         <div className="order-list">
           {data.map((item) => (
@@ -115,7 +141,7 @@ const OrdersPage = () => {
                       defaultValue={item.status}
                     />
                     <button className="button-secondary" disabled={mutation.isPending}>
-                      Update
+                      {mutation.isPending ? "Updating…" : "Update"}
                     </button>
                   </form>
                 )}

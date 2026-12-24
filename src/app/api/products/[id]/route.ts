@@ -2,62 +2,56 @@ import { getAuthSession } from "@/utils/auth";
 import { withPrisma } from "@/utils/connect";
 import { NextRequest, NextResponse } from "next/server";
 
-// GET SINGLE PRODUCT
 export const GET = async (
-  req: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) => {
-  const { id } = await params;
-
   try {
+    const { id } = await params;
     const product = await withPrisma((prisma) =>
-      prisma.product.findUnique({
-        where: {
-          id: id,
-        },
-      })
+      prisma.product.findUnique({ where: { id } })
     );
 
-    return new NextResponse(JSON.stringify(product), { status: 200 });
-  } catch (err) {
-    console.log(err);
-    return new NextResponse(
-      JSON.stringify({ message: "Something went wrong!" }),
+    if (!product) {
+      return NextResponse.json({ message: "Product not found." }, { status: 404 });
+    }
+    return NextResponse.json(product);
+  } catch (error) {
+    console.error("Failed to fetch product:", error);
+    return NextResponse.json(
+      { message: "We couldn't load the product. Please try again." },
       { status: 500 }
     );
   }
 };
 
-// DELETE SINGLE PRODUCT
 export const DELETE = async (
-  req: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) => {
-  const { id } = await params;
-  const session = await getAuthSession();
-
-  if (session?.user.isAdmin) {
-    try {
-      await withPrisma((prisma) =>
-        prisma.product.delete({
-          where: {
-            id: id,
-          },
-        })
-      );
-
-      return new NextResponse(JSON.stringify("Product has been deleted!"), {
-        status: 200,
-      });
-    } catch (err) {
-      console.log(err);
-      return new NextResponse(
-        JSON.stringify({ message: "Something went wrong!" }),
-        { status: 500 }
+  try {
+    const session = await getAuthSession();
+    if (!session?.user?.isAdmin) {
+      return NextResponse.json(
+        { message: "Only restaurant administrators can delete products." },
+        { status: session ? 403 : 401 }
       );
     }
+
+    const { id } = await params;
+    const result = await withPrisma((prisma) =>
+      prisma.product.deleteMany({ where: { id } })
+    );
+    if (!result.count) {
+      return NextResponse.json({ message: "Product not found." }, { status: 404 });
+    }
+
+    return NextResponse.json({ message: "Product has been deleted!" });
+  } catch (error) {
+    console.error("Failed to delete product:", error);
+    return NextResponse.json(
+      { message: "We couldn't delete the product. Please try again." },
+      { status: 500 }
+    );
   }
-  return new NextResponse(JSON.stringify({ message: "You are not allowed!" }), {
-    status: 403,
-  });
 };

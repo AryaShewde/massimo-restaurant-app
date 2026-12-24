@@ -35,6 +35,7 @@ const AddPage = () => {
 
   const [options, setOptions] = useState<Option[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   const router = useRouter();
 
@@ -79,7 +80,9 @@ const AddPage = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSaving) return;
     setFormError(null);
+    setIsSaving(true);
 
     try {
       const res = await fetch("/api/products", {
@@ -88,17 +91,31 @@ const AddPage = () => {
         body: JSON.stringify({ ...inputs, options }),
       });
 
-      const data = await res.json();
+      const responseText = await res.text();
+      let data: { message?: string; id?: string };
+      try {
+        data = JSON.parse(responseText) as typeof data;
+      } catch {
+        if (res.ok) {
+          throw new Error("The product service returned an invalid response.");
+        }
+        data = {};
+      }
 
       if (!res.ok) {
         throw new Error(data.message || "Could not create product.");
       }
 
+      if (!data.id) {
+        throw new Error("The product was saved but no product ID was returned.");
+      }
       router.push(`/product/${data.id}`);
     } catch (err) {
       setFormError(
         err instanceof Error ? err.message : "Could not create product."
       );
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -246,8 +263,9 @@ const AddPage = () => {
         <button
           type="submit"
           className="button-primary add-submit"
+          disabled={isSaving}
         >
-          Save dish
+          {isSaving ? "Saving dish…" : "Save dish"}
         </button>
       </form>
       </section>

@@ -11,9 +11,9 @@ export const GET = async () => {
     );
     return new NextResponse(JSON.stringify(categories), { status: 200 });
   } catch (err) {
-    console.log(err);
+    console.error("Failed to fetch categories:", err);
     return new NextResponse(
-      JSON.stringify({ message: "Something went wrong!" }),
+      JSON.stringify({ message: "We couldn't load the menu. Please try again." }),
       { status: 500 }
     );
   }

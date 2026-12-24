@@ -72,7 +72,10 @@ const CartPage = () => {
         <div className="cart-layout">
           <div className="cart-items">
             {products.map((item) => (
-              <article className="cart-item" key={item.id}>
+              <article
+                className="cart-item"
+                key={`${item.id}:${item.optionTitle ?? ""}`}
+              >
                 {item.img && (
                   <div className="cart-item-image">
                     <Image

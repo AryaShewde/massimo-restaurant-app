@@ -2,10 +2,24 @@
 import { signIn, useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
+import { toast } from "react-toastify";
 
 const LoginPage = () => {
   const { status } = useSession();
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  const handleSignIn = async () => {
+    if (isSigningIn) return;
+    setIsSigningIn(true);
+    try {
+      await signIn("google");
+    } catch (error) {
+      console.error("Google sign-in failed:", error);
+      toast.error("We couldn't start Google sign-in. Please try again.");
+      setIsSigningIn(false);
+    }
+  };
 
   if (status === "loading") {
     return <div className="page-shell"><p className="empty-state">Preparing your account…</p></div>;
@@ -42,10 +56,11 @@ const LoginPage = () => {
               <button
                 className="button-secondary login-provider"
                 type="button"
-                onClick={() => signIn("google")}
+                onClick={handleSignIn}
+                disabled={isSigningIn}
               >
                 <Image src="/google.png" alt="" width={20} height={20} />
-                <span>Continue with Google</span>
+                <span>{isSigningIn ? "Connecting to Google…" : "Continue with Google"}</span>
               </button>
               <p className="section-copy">
                 New to Massimo? Sign in with Google and your account will be created automatically.

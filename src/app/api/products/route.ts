@@ -1,3 +1,4 @@
+import { getAuthSession } from "@/utils/auth";
 import { withPrisma } from "@/utils/connect";
 import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
@@ -62,15 +63,23 @@ export const GET = async (req: NextRequest) => {
     );
     return new NextResponse(JSON.stringify(products), { status: 200 });
   } catch (err) {
-    console.log(err);
+    console.error("Failed to fetch products:", err);
     return new NextResponse(
-      JSON.stringify({ message: "Something went wrong!" }),
+      JSON.stringify({ message: "We couldn't load the menu. Please try again." }),
       { status: 500 }
     );
   }
 };
 export const POST = async (req: NextRequest) => {
   try {
+    const session = await getAuthSession();
+    if (!session?.user?.isAdmin) {
+      return NextResponse.json(
+        { message: "Only restaurant administrators can add products." },
+        { status: session ? 403 : 401 }
+      );
+    }
+
     const body = await req.json();
     if (typeof body !== "object" || body === null || Array.isArray(body)) {
       return NextResponse.json(
@@ -173,9 +182,15 @@ export const POST = async (req: NextRequest) => {
     }
     return NextResponse.json(product, { status: 201 });
   } catch (err) {
-    console.log(err);
+    if (err instanceof SyntaxError) {
+      return NextResponse.json(
+        { message: "Product details must be valid JSON." },
+        { status: 400 }
+      );
+    }
+    console.error("Failed to create product:", err);
     return NextResponse.json(
-      { message: "Something went wrong!" },
+      { message: "We couldn't save the product. Please try again." },
       { status: 500 }
     );
   }
