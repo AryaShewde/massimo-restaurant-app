@@ -5,7 +5,11 @@ import Link from "next/link";
 import React, { useEffect } from "react";
 
 const CartIcon = () => {
-  const { totalItems } = useCartStore();
+  const products = useCartStore((state) => state.products);
+  const totalItems = products.reduce(
+    (total, product) => total + product.quantity,
+    0
+  );
 
   useEffect(() => {
     useCartStore.persist.rehydrate();

@@ -33,10 +33,8 @@ const CheckoutForm = () => {
     event.preventDefault();
     setIsLoading(true);
 
-    const returnUrl = `${window.location.origin}/success?session_id=${encodeURIComponent(checkout.id)}`;
     try {
       const result = await checkout.confirm({
-        returnUrl,
         redirect: "if_required",
       });
 
