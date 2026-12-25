@@ -15,10 +15,11 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: {
-    default: "Massimo | Italian Restaurant and Takeaway",
+    default: "Massimo | Italian Restaurant & Takeaway",
     template: "%s | Massimo",
   },
-  description: "Seasonal Italian cooking, carefully prepared and delivered.",
+  description:
+    "Massimo is an Italian-inspired restaurant and takeaway with burgers, pasta, and pizza. Browse dish details and prices, explore the menu, and order online.",
   applicationName: "Massimo",
   verification: {
     google: "1lO_L04aPVwvuEch8j66Il0KUDJINu_pSLu1loCExac",
@@ -29,8 +30,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Massimo",
-    title: "Massimo | Italian Restaurant and Takeaway",
-    description: "Seasonal Italian cooking, carefully prepared and delivered.",
+    title: "Massimo | Italian Restaurant & Takeaway",
+    description:
+      "Massimo is an Italian-inspired restaurant and takeaway with burgers, pasta, and pizza. Browse dish details and prices, explore the menu, and order online.",
     url: siteUrl,
     images: [
       {
@@ -41,8 +43,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Massimo | Italian Restaurant and Takeaway",
-    description: "Seasonal Italian cooking, carefully prepared and delivered.",
+    title: "Massimo | Italian Restaurant & Takeaway",
+    description:
+      "Massimo is an Italian-inspired restaurant and takeaway with burgers, pasta, and pizza. Browse dish details and prices, explore the menu, and order online.",
     images: ["/slide1.png"],
   },
   robots: {

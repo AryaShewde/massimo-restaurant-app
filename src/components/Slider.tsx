@@ -7,8 +7,9 @@ const data = [
   {
     id: 1,
     eyebrow: "Made with care, served with joy",
-    title: "A little taste of Italy, right around the corner.",
-    description: "Seasonal ingredients, honest recipes, and a table always set for you.",
+    title: "Burgers, pasta, and pizza from Massimo.",
+    description:
+      "Explore our Italian-inspired restaurant and takeaway menu, view dish details and prices, and order online.",
     image: "/slide1.png",
   },
   {
